@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.core.db import engine
-from app.corpus import CorpusInput, PassageInput, import_corpus
+from app.corpus.ingestion import CorpusInput, PassageInput, import_corpus
 
 
 class BookSegment(BaseModel):

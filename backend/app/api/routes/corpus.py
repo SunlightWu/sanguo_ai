@@ -8,14 +8,14 @@ from sqlalchemy import func, or_, update
 from sqlmodel import SQLModel, col, select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.corpus import (
+from app.corpus.models import (
     CorpusAudit,
     CorpusPassage,
     CorpusPublication,
     CorpusSuggestion,
     CorpusVersion,
 )
-from app.corpus_search import (
+from app.corpus.search import (
     SourcePassage,
     published_passage,
     published_version_ids,
@@ -307,6 +307,7 @@ def change_status(
         raise HTTPException(status_code=409, detail="请先处理该卷的待审核校勘")
     is_current = target == "published"
     if is_current:
+        # 按作品和卷号串行更新发布指针，避免同卷的发布与回滚互相覆盖。
         session.execute(
             select(
                 func.pg_advisory_xact_lock(func.hashtext(version.work), version.volume)

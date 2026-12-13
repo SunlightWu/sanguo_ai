@@ -93,6 +93,7 @@ def retrieve(database_url: str, version_ids: list[uuid.UUID], query: str,
     started = time.perf_counter()
     expansion = expand_query(query)
     scores: defaultdict[uuid.UUID, float] = defaultdict(float)
+    # 按原文段落融合两路检索排名，避免同一段落的多个向量切片重复计分。
     evidence: dict[uuid.UUID, tuple[dict, str]] = {}
     with psycopg.connect(database_url.replace("postgresql+psycopg://", "postgresql://"), row_factory=dict_row) as conn:
         register_vector(conn)
@@ -124,6 +125,7 @@ def retrieve(database_url: str, version_ids: list[uuid.UUID], query: str,
             )
             if terms:
                 chapter_terms = expansion.chapter_terms
+                # 关系问题同时匹配关系词和人物线索，人物也可由传记篇名定位。
                 if chapter_terms and expansion.relation_terms:
                     entity_terms = list(dict.fromkeys(
                         [*chapter_terms, *(term[-1] for term in chapter_terms)]

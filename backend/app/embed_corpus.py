@@ -9,8 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, select
 
 from app.core.db import engine
-from app.corpus import CorpusPassage, CorpusVersion
-from app.corpus_embeddings import (
+from app.corpus.embeddings import (
     DIMENSIONS,
     ENCODER_NAME,
     MODEL_NAME,
@@ -18,6 +17,7 @@ from app.corpus_embeddings import (
     nearest_chunks,
     split_passage,
 )
+from app.corpus.models import CorpusPassage, CorpusVersion
 
 if TYPE_CHECKING:
     from fastembed import TextEmbedding

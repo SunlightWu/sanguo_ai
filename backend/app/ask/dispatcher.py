@@ -21,6 +21,7 @@ LEASE = timedelta(minutes=10)
 
 
 def claim() -> tuple[uuid.UUID, int, str, list[uuid.UUID], list[dict]] | None:
+    # 跳过其他执行者锁定的任务，并允许重新领取租约已过期的任务。
     with Session(engine) as db:
         run = db.exec(
             select(AskRun).where(or_(AskRun.status == "queued", and_(
@@ -61,6 +62,7 @@ def update(run_id: uuid.UUID, attempt: int, status: str, *, delta: str = "",
            error: str | None = None) -> bool:
     with Session(engine) as db:
         run = db.exec(select(AskRun).where(AskRun.id == run_id).with_for_update()).one_or_none()
+        # 任务被重新领取后，旧执行者可能仍在返回结果。只接受当前尝试的写入。
         if not run or run.attempt != attempt or run.status in TERMINAL:
             logger.warning("[业务问史] 忽略过期更新：任务=%s，尝试=%d，目标状态=%s", run_id, attempt, status)
             return False

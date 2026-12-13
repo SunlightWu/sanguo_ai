@@ -20,8 +20,8 @@ fileConfig(config.config_file_name)
 # target_metadata = None
 
 import app.ask.models  # noqa: F401
-import app.corpus  # noqa: F401
-import app.corpus_embeddings  # noqa: F401
+import app.corpus.models  # noqa: F401
+import app.corpus.embeddings  # noqa: F401
 from app.models import SQLModel  # noqa
 from app.core.config import settings # noqa
 

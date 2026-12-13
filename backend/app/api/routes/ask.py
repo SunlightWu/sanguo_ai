@@ -14,10 +14,11 @@ from pydantic import BaseModel, StringConstraints
 from sqlmodel import Session, col, select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.ask.models import TERMINAL, AskEvent, AskRun, AskSession, now, record_status
+from app.ask.models import TERMINAL, AskEvent, AskRun, AskSession
+from app.ask.submission import SubmissionConflict, queue_question
 from app.core.config import settings
 from app.core.db import engine
-from app.corpus_search import SourcePassage, published_version_ids
+from app.corpus.search import SourcePassage, published_version_ids
 
 router = APIRouter(prefix="/ask", tags=["ask"])
 logger = logging.getLogger("uvicorn.error.ask.business")
@@ -140,38 +141,12 @@ def submit_question(
     session: SessionDep, user: CurrentUser, session_id: uuid.UUID, body: Question
 ) -> RunPublic:
     logger.info("[业务问史] 收到问题：用户=%s，会话=%s，问题=%r", user.id, session_id, body.question)
+    # 锁定会话行，使同一会话的并发提交依次检查是否已有进行中的任务。
     conversation = get_owned_session(session, user, session_id, lock=True)
-    active = session.exec(
-        select(AskRun.id)
-        .where(
-            AskRun.session_id == session_id,
-            col(AskRun.status).in_(["queued", "retrieving", "answering"]),
-        )
-        .limit(1)
-    ).first()
-    if active is not None:
-        logger.info("[业务问史] 拒绝重复提交：会话=%s，正在处理的任务=%s", session_id, active)
-        raise HTTPException(status_code=409, detail="请等待当前问题处理完成")
-    version_ids = published_version_ids(session)
-    if not version_ids:
-        logger.info("[业务问史] 无已发布史料：会话=%s", session_id)
-        raise HTTPException(status_code=409, detail="暂无已发布史料")
-    if conversation.title == "新会话":
-        conversation.title = body.question[:48]
-    conversation.updated_at = now()
-    run = AskRun(
-        session_id=session_id,
-        question=body.question,
-        version_ids=[str(v) for v in version_ids],
-    )
-    session.add(run)
-    session.flush()
-    record_status(session, run, "queued")
-    session.commit()
-    logger.info(
-        "[业务问史] 问题已入队：任务=%s，会话=%s，已发布版本数=%d，版本ID=%s",
-        run.id, session_id, len(version_ids), [str(value) for value in version_ids],
-    )
+    try:
+        run = queue_question(session, conversation, body.question)
+    except SubmissionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return RunPublic.model_validate(run, from_attributes=True)
 
 
@@ -203,6 +178,7 @@ def stream_events(
     after: Annotated[int, Query(ge=0)] = 0,
 ) -> StreamingResponse:
     get_owned_run(session, user, run_id)
+    # 鉴权后释放请求的数据库连接，后续每次事件轮询使用短会话。
     session.close()
     logger.info("[业务问史] 前端建立事件流：用户=%s，任务=%s，续接游标=%d", user.id, run_id, after)
 

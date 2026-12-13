@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 
 from app.core.config import settings
 from app.core.db import engine
-from app.corpus import CorpusAudit, CorpusPublication, CorpusVersion
+from app.corpus.models import CorpusAudit, CorpusPublication, CorpusVersion
 from app.embed_corpus import book_versions, missing_chunks
 from app.models import User
 

@@ -19,7 +19,7 @@ npm run dev
 ## 项目结构
 
 - `backend/`：账号、史料编辑审核发布、问史会话与业务 API。
-- `ai-service/`：史料检索、候选知识提取和模型调用。
+- `ai-service/`：史料检索和模型调用。
 - `frontend/`：当前的 React 管理后台与问史页面。
 - `data/raw/`：本地原始语料输入目录；大型导出 JSON 不提交到 Git。
 - `docs/`：开发、数据导入、问史和架构方案。
@@ -31,6 +31,7 @@ npm run dev
 | 开发环境、配置、启动和日志 | [开发指南](docs/development.md) |
 | 问史接口和生成流程 | [AI 问史](docs/ask.md) |
 | 史料导入、向量和发布 | [全书导入](docs/corpus-export.md)、[向量与初始发布](docs/corpus-embeddings.md)、[史料工作流](docs/corpus-guide.md) |
+| 仓库架构、重构任务与模块归属 | [架构与重构计划](docs/architecture.md) |
 | GraphRAG、知识事实与人物足迹计划 | [落地方案](docs/graph-rag-roadmap.md) |
 | 数据模型与接口 | [数据模型](docs/data-model.md)、[API](docs/api.md) |
 | 分阶段计划和验收 | [实施计划](docs/implementation-plan.md)、[验收记录](docs/acceptance.md) |

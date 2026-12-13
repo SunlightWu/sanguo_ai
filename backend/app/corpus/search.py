@@ -4,7 +4,7 @@ from typing import Literal
 from sqlalchemy import case, or_
 from sqlmodel import Session, SQLModel, col, select
 
-from app.corpus import CorpusPassage, CorpusPublication, CorpusVersion
+from app.corpus.models import CorpusPassage, CorpusPublication, CorpusVersion
 
 
 class SourcePassage(SQLModel):
@@ -34,6 +34,7 @@ class SourcePassage(SQLModel):
 def published_passage(
     session: Session, version_id: uuid.UUID, passage_id: uuid.UUID
 ) -> SourcePassage | None:
+    # 历史引用按原版本查询，切换当前发布指针后仍可回查。
     result = session.exec(
         select(CorpusPassage, CorpusVersion)
         .join(CorpusVersion, col(CorpusVersion.id) == col(CorpusPassage.version_id))

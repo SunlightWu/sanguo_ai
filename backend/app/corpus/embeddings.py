@@ -6,7 +6,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import Column, ForeignKey
 from sqlmodel import Field, Session, SQLModel, col, select
 
-from app.corpus import CorpusPassage
+from app.corpus.models import CorpusPassage
 
 ENCODER_NAME = "BAAI/bge-small-zh-v1.5"
 MODEL_NAME = f"{ENCODER_NAME}/context-v1"
