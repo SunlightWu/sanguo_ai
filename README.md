@@ -14,6 +14,8 @@ npm run dev
 
 管理后台：http://127.0.0.1:5173/
 
+新克隆后想通过 Docker 一键运行，请看[Docker Compose 运行指南](docs/docker-compose.md)。
+
 ## 项目结构
 
 - `backend/`：账号、史料编辑审核发布、问史会话与业务 API。

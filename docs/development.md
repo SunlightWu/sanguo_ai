@@ -13,6 +13,8 @@
 | `frontend/.env` | 独立运行 Vite 和前端测试时的公开地址。启动器向 Vite 传入由业务端口生成的 API 地址。 |
 | `.env.local.example` | 首次填写模型配置的示例。已有 `.env.local` 时保留原文件。 |
 
+新克隆用户也可直接使用 Docker Compose。Compose 必需的管理员、数据库和签名配置列在根目录 `.env.example`；本机开发专用的完整配置仍见 `.env` 文件说明及下文。
+
 Docker 服务由 `compose.yml` 定义，本机容器端口等覆盖项在 `compose.override.yml`，部署覆盖项在 `compose.deploy.yml`。容器内使用服务名 `db` 和 `ai-service`。Compose 默认使用根目录 `.env` 插值，AI 容器另读 `.env.local`。本机数据库连接直接使用 `DATABASE_URL`。
 
 ## 首次初始化
