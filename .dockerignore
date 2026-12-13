@@ -1,0 +1,17 @@
+.git
+.env.local
+**/__pycache__
+**/.venv
+backend/htmlcov
+frontend/blob-report
+frontend/dist
+frontend/node_modules
+frontend/playwright-report
+frontend/test-results
+node_modules
+
+# 不将本机密钥及大体积导出语料复制进镜像构建上下文
+.env
+.env.local
+frontend/.env
+data/raw/*.json

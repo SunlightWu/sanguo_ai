@@ -1,0 +1,21 @@
+.vscode/*
+!.vscode/extensions.json
+node_modules/
+**/.venv/
+__pycache__/
+/.env.local
+/.env
+frontend/.env
+*.log
+data/processed/
+data/evaluation/results/
+backend/app/frontend/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# 本地密钥和大型原始语料不进入版本库
+/.env
+/frontend/.env
+/data/raw/*.json
